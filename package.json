@@ -1,0 +1,14 @@
+{
+  "name": "prompt-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PROMPT QUEST – The AI Rescue Protocol: Educational Prompt Engineering Game",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "render-build": "npm --prefix server install && npm --prefix client install && npm run build",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server run test"
+  }
+}
