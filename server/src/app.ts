@@ -95,8 +95,15 @@ export function createApp() {
 
   // Serve built React frontend in single-service production (e.g., Render)
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  const clientDistPath = path.resolve(__dirname, '../../../client/dist');
-  if (fs.existsSync(path.join(clientDistPath, 'index.html'))) {
+  const candidateDistPaths = [
+    path.resolve(__dirname, '../../client/dist'),
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), '../client/dist'),
+  ];
+  const clientDistPath = candidateDistPaths.find((p) =>
+    fs.existsSync(path.join(p, 'index.html'))
+  );
+  if (clientDistPath) {
     app.use(express.static(clientDistPath));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api')) {
