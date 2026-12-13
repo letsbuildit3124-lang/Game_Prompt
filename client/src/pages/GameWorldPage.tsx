@@ -27,6 +27,8 @@ import { Sector4Scene } from '../game/scenes/Sector4Scene';
 import { CircuitPuzzleModal } from '../components/game/modals/CircuitPuzzleModal';
 import { SequencePuzzleModal } from '../components/game/modals/SequencePuzzleModal';
 import { TerminalModal } from '../components/game/modals/TerminalModal';
+import { PickupLessonModal } from '../components/game/modals/PickupLessonModal';
+import { PICKUP_LESSONS } from '../game/pickupLessons';
 
 interface GameStateApiResponse {
   gameState: {
@@ -158,6 +160,9 @@ export function GameWorldPage() {
       await api.post('/game/checkpoint', { inventory: updatedInv });
       await loadGameState();
       showToast(`Collected: ${label}`);
+      if (PICKUP_LESSONS[itemId]) {
+        gameBridge.openModal({ type: 'lesson', itemId });
+      }
     });
 
     const unsubObjective = gameBridge.onObjective(async (objectiveId, message) => {
@@ -383,6 +388,13 @@ export function GameWorldPage() {
           onChallengeCompleted={() => {
             loadGameState();
           }}
+        />
+      )}
+
+      {activeModal?.type === 'lesson' && PICKUP_LESSONS[activeModal.itemId] && (
+        <PickupLessonModal
+          lesson={PICKUP_LESSONS[activeModal.itemId]}
+          onClose={() => gameBridge.openModal(null)}
         />
       )}
 

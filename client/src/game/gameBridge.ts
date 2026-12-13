@@ -5,6 +5,7 @@ export type GameModalType =
   | { type: 'circuit'; objectiveId: string; title: string }
   | { type: 'sequence'; objectiveId: string; title: string }
   | { type: 'aiva_briefing'; title: string; message: string }
+  | { type: 'lesson'; itemId: string }
   | { type: 'pause' };
 
 export interface ClientGameSnapshot {
