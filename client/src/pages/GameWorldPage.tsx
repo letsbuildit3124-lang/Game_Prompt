@@ -153,16 +153,30 @@ export function GameWorldPage() {
     const unsubModal = gameBridge.onModal((modal) => setActiveModal(modal));
     const unsubHint = gameBridge.onHint((hint) => setInteractionHint(hint));
 
-    const unsubPickup = gameBridge.onPickup(async (itemId, label) => {
+    const unsubPickup = gameBridge.onPickup((itemId, label) => {
       const current = gameBridge.getSnapshot();
       if (!current) return;
       const updatedInv = Array.from(new Set([...current.inventory, itemId]));
-      await api.post('/game/checkpoint', { inventory: updatedInv });
-      await loadGameState();
+
+      // Optimistically update local state & open lesson modal immediately (0ms delay)
+      const optimisticSnap: ClientGameSnapshot = {
+        ...current,
+        inventory: updatedInv,
+      };
+      setSnapshot(optimisticSnap);
+      gameBridge.setSnapshot(optimisticSnap);
       showToast(`Collected: ${label}`);
+
       if (PICKUP_LESSONS[itemId]) {
         gameBridge.openModal({ type: 'lesson', itemId });
       }
+
+      // Persist checkpoint in the background without blocking UI
+      api
+        .post('/game/checkpoint', { inventory: updatedInv })
+        .catch(() => {
+          // Will reconcile on next state sync if needed
+        });
     });
 
     const unsubObjective = gameBridge.onObjective(async (objectiveId, message) => {

@@ -55,8 +55,8 @@ export abstract class BaseLabScene extends Phaser.Scene {
 
     this.player = this.physics.add.sprite(spawnX, spawnY, 'player_engineer').setDepth(10);
     this.player.setCollideWorldBounds(true);
-    this.player.setSize(22, 22);
-    this.player.setOffset(5, 10);
+    this.player.setSize(18, 18);
+    this.player.setOffset(7, 14);
 
     this.physics.add.collider(this.player, this.walls);
 
@@ -135,14 +135,18 @@ export abstract class BaseLabScene extends Phaser.Scene {
     // Pause movement & keyboard while player is typing in an overlay modal
     if (gameBridge.isInputPaused()) {
       this.player.setVelocity(0, 0);
-      if (this.input.keyboard) this.input.keyboard.enabled = false;
+      if (this.input.keyboard && this.input.keyboard.enabled) {
+        this.input.keyboard.resetKeys();
+        this.input.keyboard.enabled = false;
+      }
       return;
     }
     if (this.input.keyboard && !this.input.keyboard.enabled) {
       this.input.keyboard.enabled = true;
+      this.input.keyboard.resetKeys();
     }
 
-    const speed = 210;
+    const speed = 230;
     let vx = 0;
     let vy = 0;
 
